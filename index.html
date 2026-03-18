@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>suredrop | Premium Fashion Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .product-card:hover .product-overlay { opacity: 1; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .admin-glass { background: rgba(17, 24, 39, 0.98); backdrop-filter: blur(10px); }
+        .price-tag { position: relative; }
+        .price-tag::after { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: #ef4444; transform: rotate(-5deg); }
+        .social-icon { transition: all 0.3s ease; }
+        .social-icon:hover { transform: translateY(-3px); }
+        .facebook:hover { color: #1877F2; }
+        .instagram:hover { color: #E4405F; }
+        .whatsapp:hover { color: #25D366; }
+        .logo-img { height: 100px; width: auto; object-fit: contain; }
+        .logo-img-large { height: 120px; width: auto; object-fit: contain; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 glass border-b border-gray-200 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center cursor-pointer" onclick="showSection('shop')">
+                    <img src="logo.png" alt="suredrop" class="logo-img">
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="showSection('shop')" class="text-gray-700 hover:text-black font-medium transition">Shop</button>
+                    <button onclick="showSection('new')" class="text-gray-700 hover:text-black font-medium transition">New Arrivals</button>
+                    <button onclick="showSection('sale')" class="text-red-600 hover:text-red-700 font-medium transition">Sale</button>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleAdmin()" class="text-gray-500 hover:text-gray-900 transition" title="Admin Login">
+                        <i class="fas fa-lock text-lg"></i>
+                    </button>
+                    <button onclick="showSection('cart')" class="relative text-gray-700 hover:text-black transition">
+                        <i class="fas fa-shopping-bag text-xl"></i>
+                        <span id="cart-badge" class="absolute -top-2 -right-2 bg-black text-white text-xs rounded-full h-5 w-5 flex items-center justify-center opacity-0 transition-opacity">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 min-h-screen">
+        
+        <!-- Hero Section -->
+        <section id="hero" class="relative h-[70vh] bg-gray-900 overflow-hidden">
+            <div class="absolute inset-0">
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=1080&fit=crop" class="w-full h-full object-cover opacity-60" alt="Fashion">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent"></div>
+            </div>
+            <div class="relative max-w-7xl mx-auto px-4 h-full flex items-center">
+                <div class="max-w-2xl text-white fade-in">
+                    <div class="mb-6">
+                        <img src="logo.png" alt="suredrop" class="logo-img-large brightness-0 invert">
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">Define Your Style</h1>
+                    <p class="text-xl md:text-2xl mb-8 text-gray-200 font-light">Curated collection of premium fashion pieces for the modern wardrobe.</p>
+                    <button onclick="showSection('shop')" class="bg-white text-black px-8 py-4 rounded-none font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+                        Shop Collection
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shop Section -->
+        <section id="shop-section" class="max-w-7xl mx-auto px-4 py-16">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-4xl font-bold mb-2">Collection</h2>
+                    <p class="text-gray-600">Handpicked styles for every occasion</p>
+                </div>
+                <div class="flex gap-2">
+                    <select id="category-filter" onchange="filterProducts()" class="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-black">
+                        <option value="all">All Categories</option>
+                        <option value="men">Men</option>
+                        <option value="women">Women</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Products injected here -->
+            </div>
+            
+            <div id="empty-state" class="hidden text-center py-20">
+                <i class="fas fa-box-open text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg">No products available</p>
+            </div>
+        </section>
+
+        <!-- Sale Section -->
+        <section id="sale-section" class="hidden max-w-7xl mx-auto px-4 py-16 bg-red-50">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-2 text-red-600">Sale</h2>
+                <p class="text-gray-600">Limited time offers</p>
+            </div>
+            <div id="sale-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Sale products injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer with Social Media -->
+    <footer class="bg-gray-900 text-white mt-20">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-2">
+                    <img src="logo.png" alt="suredrop" class="logo-img-large brightness-0 invert mb-4">
+                    <p class="text-gray-400 mb-6 max-w-sm">Curating the finest fashion pieces for the modern individual. Quality, style, and elegance in every thread.</p>
+                    <div class="flex space-x-6">
+                        <a href="https://tiktok.com/@suredropworld" target="_blank" class="social-icon facebook text-gray-400 hover:text-white text-2xl" title="Tiktok">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="https://instagram.com/suredropworld" target="_blank" class="social-icon instagram text-gray-400 hover:text-white text-2xl" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/2349027575871" target="_blank" class="social-icon whatsapp text-gray-400 hover:text-white text-2xl" title="WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" onclick="showSection('shop')" class="hover:text-white transition">Shop All</a></li>
+                        <li><a href="#" onclick="showSection('new')" class="hover:text-white transition">New Arrivals</a></li>
+                        <li><a href="#" onclick="showSection('sale')" class="hover:text-white transition">Sale</a></li>
+                        <li><a href="#" class="hover:text-white transition">Size Guide</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h4 class="font-semibold text-lg mb-4">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-envelope text-sm"></i>
+                            <span>hello@suredrop.com</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-phone text-sm"></i>
+                            <span>+234 902 757 5871</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt text-sm"></i>
+                            <span>Nigeria, NIG</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">&copy; 2026 suredrop Fashion. All rights reserved.</p>
+                <div class="flex space-x-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+                <div class="bg-white" id="modal-content">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeAdminLogin()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 slide-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Admin Access</h3>
+                    <button onclick="closeAdminLogin()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="admin-password" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-black focus:border-transparent outline-none" placeholder="Enter admin password" required>
+                    </div>
+                    <p class="text-xs text-gray-500">Default: admin123</p>
+                    <button type="submit" class="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition">
+                        Access Dashboard
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeAdmin()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-2xl admin-glass text-white shadow-2xl slide-in overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-4">
+                        <img src="logo.png" alt="suredrop" class="h-10 brightness-0 invert">
+                        <div>
+                            <h2 class="text-2xl font-bold">Admin Dashboard</h2>
+                            <p class="text-gray-400 mt-1 text-sm">Manage your inventory</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAdmin()" class="text-gray-400 hover:text-white transition">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Add Product Form -->
+                <div class="bg-gray-800 rounded-xl p-6 mb-8 border border-gray-700">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-plus-circle text-green-400"></i> Add New Product
+                    </h3>
+                    <form onsubmit="handleAddProduct(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Product Name</label>
+                                <input type="text" id="prod-name" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Price (&#8358;)</label>
+                                <input type="number" id="prod-price" step="0.01" min="0" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Sale Price (&#8358;) <span class="text-xs text-gray-500">(Optional)</span></label>
+                                <input type="number" id="prod-sale" step="0.01" min="0" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Category</label>
+                                <select id="prod-category" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none">
+                                    <option value="men">Men</option>
+                                    <option value="women">Women</option>
+                                    <option value="accessories">Accessories</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Image upload</label>
+                                <input type="url" id="prod-image" accept="image/*" placeholder="https://example.com/image.jpg" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none">
+                                <img id="image-preview" width="150">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                                <textarea id="prod-desc" rows="3" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:border-green-400 outline-none"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i> Add Product
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Product List -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-list text-blue-400"></i> Current Inventory
+                    </h3>
+                    <div id="admin-product-list" class="space-y-3">
+                        <!-- Admin products injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Checkout Modal -->
+    <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeWhatsAppModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden slide-in">
+                <div class="bg-green-500 p-6 text-white">
+                    <h3 class="text-2xl font-bold flex items-center gap-2">
+                        <i class="fab fa-whatsapp text-3xl"></i> Complete Purchase
+                    </h3>
+                    <p class="mt-2 opacity-90">You'll be redirected to WhatsApp to finalize your order</p>
+                </div>
+                <div class="p-6">
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <h4 class="font-semibold mb-2">Order Summary:</h4>
+                        <div id="whatsapp-order-details" class="text-sm text-gray-600 space-y-1"></div>
+                        <div class="border-t mt-2 pt-2 font-bold text-lg" id="whatsapp-total"></div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700">Your Name</label>
+                        <input type="text" id="customer-name" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="John Doe">
+                        
+                        <label class="block text-sm font-medium text-gray-700">Notes (Size, Color, etc.)</label>
+                        <textarea id="customer-notes" rows="2" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="Size M, Black color..."></textarea>
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button onclick="closeWhatsAppModal()" class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-50 transition">
+                            Cancel
+                        </button>
+                        <button onclick="proceedToWhatsApp()" class="flex-1 bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 transition flex items-center justify-center gap-2">
+                            <a href="https://wa.me/2349027575871" target="_blank">
+                            <i class="fab fa-whatsapp"></i> Send Order
+                            </a>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-3">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span id="toast-message">Operation successful</span>
+    </div>
+
+    <script>
+        // Data Management
+        const ADMIN_PASSWORD = 'admin123';
+        const WHATSAPP_NUMBER = '2349027575871'; // Change this to your WhatsApp number
+        
+        // Social Media Links - Update these with your actual links
+        const SOCIAL_LINKS = {
+            facebook: 'https://facebook.com/yourpage',
+            instagram: 'https://instagram.com/suredropworld ',
+            whatsapp: `https://wa.me/2349027575871${WHATSAPP_NUMBER}`
+        };
+        
+        let products = JSON.parse(localStorage.getItem('suredrop_products')) || [
+            {
+                id: 1,
+                name: "Classic White Shirt",
+                price: 89.99,
+                salePrice: null,
+                category: "men",
+                image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=800&fit=crop",
+                description: "Premium cotton classic fit dress shirt. Perfect for formal occasions or smart casual wear."
+            },
+            {
+                id: 2,
+                name: "Summer Floral Dress",
+                price: 129.99,
+                salePrice: 89.99,
+                category: "women",
+                image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&h=800&fit=crop",
+                description: "Lightweight floral print summer dress with adjustable waist tie."
+            },
+            {
+                id: 3,
+                name: "Leather Crossbody Bag",
+                price: 159.99,
+                salePrice: null,
+                category: "accessories",
+                image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&h=800&fit=crop",
+                description: "Genuine leather crossbody bag with gold hardware and adjustable strap."
+            },
+            {
+                id: 4,
+                name: "Slim Fit Chinos",
+                price: 79.99,
+                salePrice: 59.99,
+                category: "men",
+                image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&h=800&fit=crop",
+                description: "Modern slim fit chinos in stretch cotton for all-day comfort."
+            },
+            {
+                id: 5,
+                name: "Silk Blouse",
+                price: 149.99,
+                salePrice: null,
+                category: "women",
+                image: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600&h=800&fit=crop",
+                description: "Luxurious silk blouse with hidden button placket and French cuffs."
+            },
+            {
+                id: 6,
+                name: "Minimalist Watch",
+                price: 199.99,
+                salePrice: 149.99,
+                category: "accessories",
+                image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&h=800&fit=crop",
+                description: "Japanese quartz movement with sapphire crystal and leather strap."
+            }
+        ];
+
+        let cart = [];
+        let currentProduct = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartBadge();
+            updateSocialLinks();
+        });
+
+        // Update social media links in footer
+        function updateSocialLinks() {
+            const fbLink = document.querySelector('a[title="Facebook"]');
+            const igLink = document.querySelector('a[title="Instagram"]');
+            const waLink = document.querySelector('a[title="WhatsApp"]');
+            
+            if (fbLink) fbLink.href = SOCIAL_LINKS.facebook;
+            if (igLink) igLink.href = SOCIAL_LINKS.instagram;
+            if (waLink) waLink.href = SOCIAL_LINKS.whatsapp;
+        }
+
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.getElementById('shop-section').classList.add('hidden');
+            document.getElementById('sale-section').classList.add('hidden');
+            document.getElementById('hero').classList.remove('hidden');
+            
+            if (section === 'shop') {
+                document.getElementById('shop-section').classList.remove('hidden');
+                window.scrollTo({ top: document.getElementById('shop-section').offsetTop - 100, behavior: 'smooth' });
+            } else if (section === 'sale') {
+                document.getElementById('sale-section').classList.remove('hidden');
+                document.getElementById('hero').classList.add('hidden');
+                renderSaleProducts();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (section === 'new') {
+                document.getElementById('shop-section').classList.remove('hidden');
+                window.scrollTo({ top: document.getElementById('shop-section').offsetTop - 100, behavior: 'smooth' });
+                showToast('Showing latest arrivals');
+            } else if (section === 'cart') {
+                if (cart.length === 0) {
+                    showToast('Your cart is empty', 'error');
+                } else {
+                    showToast(`You have ${cart.length} item(s) in cart`);
+                }
+            }
+        }
+
+        // Product Rendering
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('products-grid');
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                document.getElementById('empty-state').classList.remove('hidden');
+                return;
+            }
+            
+            document.getElementById('empty-state').classList.add('hidden');
+            grid.innerHTML = filtered.map(product => createProductCard(product)).join('');
+        }
+
+        function renderSaleProducts() {
+            const grid = document.getElementById('sale-grid');
+            const saleProducts = products.filter(p => p.salePrice);
+            
+            if (saleProducts.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">No sale items available</div>';
+                return;
+            }
+            
+            grid.innerHTML = saleProducts.map(product => createProductCard(product)).join('');
+        }
+
+        function createProductCard(product) {
+            const hasSale = product.salePrice && product.salePrice < product.price;
+            const priceDisplay = hasSale 
+                ? `<span class="text-gray-400 line-through text-sm">&#8358;${product.price}</span>
+                   <span class="text-red-600 font-bold text-lg ml-2">&#8358;${product.salePrice}</span>`
+                : `<span class="font-bold text-lg">&#8358;${product.price}</span>`;
+            
+            const badge = hasSale ? '<span class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 text-xs font-bold rounded-full">SALE</span>' : '';
+            
+            return `
+                <div class="product-card group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-gray-100">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        ${badge}
+                        <div class="product-overlay absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 flex items-center justify-center gap-3">
+                            <button onclick="openProductModal(${product.id})" class="bg-white text-black px-6 py-2 rounded-full font-medium hover:bg-gray-100 transform hover:scale-105 transition">
+                                Quick View
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">${product.category}</div>
+                        <h3 class="font-semibold text-lg mb-2 line-clamp-1">${product.name}</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">${priceDisplay}</div>
+                            <button onclick="initiatePurchase(${product.id})" class="bg-black text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-800 transition transform hover:scale-110">
+                                <i class="fas fa-shopping-bag text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterProducts() {
+            const filter = document.getElementById('category-filter').value;
+            renderProducts(filter);
+        }
+
+        // Product Modal
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentProduct = product;
+            const hasSale = product.salePrice && product.salePrice < product.price;
+            const priceDisplay = hasSale 
+                ? `<span class="text-3xl font-bold text-red-600">&#8358;${product.salePrice}</span>
+                   <span class="text-xl text-gray-400 line-through ml-3">&#8358;${product.price}</span>`
+                : `<span class="text-3xl font-bold">&#8358;${product.price}</span>`;
+            
+            document.getElementById('modal-content').innerHTML = `
+                <div class="grid md:grid-cols-2">
+                    <div class="aspect-square bg-gray-100">
+                        <img src="${product.image}" class="w-full h-full object-cover" alt="${product.name}">
+                    </div>
+                    <div class="p-8 flex flex-col justify-center">
+                        <div class="text-sm text-gray-500 uppercase tracking-wide mb-2">${product.category}</div>
+                        <h3 class="text-3xl font-bold serif mb-4">${product.name}</h3>
+                        <div class="mb-6">${priceDisplay}</div>
+                        <p class="text-gray-600 mb-8 leading-relaxed">${product.description}</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Size</label>
+                                    <select id="modal-size" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                        <option>S</option>
+                                        <option>M</option>
+                                        <option>L</option>
+                                        <option>XL</option>
+                                    </select>
+                                </div>
+                                <div class="flex-1">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                                    <select id="modal-qty" class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                                        <option>1</option>
+                                        <option>2</option>
+                                        <option>3</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <button onclick="initiatePurchase(${product.id})" class="w-full bg-green-500 text-white py-4 rounded-lg font-bold text-lg hover:bg-green-600 transition flex items-center justify-center gap-3">
+                                <i class="fab fa-whatsapp text-2xl"></i>
+                                Buy via WhatsApp
+                            </button>
+                            
+                            <button onclick="closeModal()" class="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-50 transition">
+                                Continue Shopping
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('product-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentProduct = null;
+        }
+
+        // WhatsApp Integration
+        function initiatePurchase(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentProduct = product;
+            const size = document.getElementById('modal-size')?.value || 'M';
+            const qty = document.getElementById('modal-qty')?.value || '1';
+            const finalPrice = product.salePrice || product.price;
+            const total = (finalPrice * parseInt(qty)).toFixed(2);
+            
+            document.getElementById('whatsapp-order-details').innerHTML = `
+                <div class="flex justify-between"><span>${product.name}</span><span>$${finalPrice}</span></div>
+                <div class="flex justify-between text-gray-500"><span>Size: ${size} × ${qty}</span></div>
+            `;
+            document.getElementById('whatsapp-total').innerHTML = `Total: $${total}`;
+            
+            closeModal();
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+        }
+
+        function proceedToWhatsApp() {
+            const name = document.getElementById('customer-name').value || 'Customer';
+            const notes = document.getElementById('customer-notes').value || '';
+            const size = document.getElementById('modal-size')?.value || 'M';
+            const qty = document.getElementById('modal-qty')?.value || '1';
+            
+            const product = currentProduct;
+            const finalPrice = product.salePrice || product.price;
+            const total = (finalPrice * parseInt(qty)).toFixed(2);
+            
+            const message = `Hello! I'm interested in purchasing:
+
+*Product:* ${product.name}
+*Price:* $${finalPrice}
+*Size:* ${size}
+*Quantity:* ${qty}
+*Total:* $${total}
+
+*Customer:* ${name}
+*Notes:* ${notes || 'None'}
+
+Please confirm availability. Thank you!`;
+            const WHATSAPP_NUMBER = '2348123456789';
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+
+            closeWhatsAppModal();
+            showToast('Redirecting to WhatsApp...');
+            
+            // Add to cart count for visual feedback
+            cart.push({...product, size, qty});
+            updateCartBadge();
+        }
+
+        function closeWhatsAppModal() {
+            document.getElementById('whatsapp-modal').classList.add('hidden');
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            if (cart.length > 0) {
+                badge.textContent = cart.length;
+                badge.classList.remove('opacity-0');
+            } else {
+                badge.classList.add('opacity-0');
+            }
+        }
+
+        // Admin Functions
+        function toggleAdmin() {
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+            document.getElementById('admin-password').value = '';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('admin-password').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                closeAdminLogin();
+                openAdminPanel();
+                showToast('Welcome, Admin');
+            } else {
+                showToast('Incorrect password', 'error');
+            }
+        }
+
+        function openAdminPanel() {
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderAdminProducts();
+        }
+
+        function closeAdmin() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-product-list');
+            if (products.length === 0) {
+                list.innerHTML = '<div class="text-gray-500 text-center py-8">No products in inventory</div>';
+                return;
+            }
+            
+            list.innerHTML = products.map(product => {
+                const hasSale = product.salePrice ? `<span class="text-green-400 text-sm ml-2">Sale: &#8358;${product.salePrice}</span>` : '';
+                return `
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 flex items-center justify-between group hover:border-gray-600 transition">
+                        <div class="flex items-center gap-4">
+                            <img src="${product.image}" class="w-16 h-16 object-cover rounded-lg bg-gray-700">
+                            <div>
+                                <h4 class="font-semibold text-white">${product.name}</h4>
+                                <div class="text-gray-400 text-sm">
+                                    <span class="text-white">&#8358;${product.price}</span>
+                                    ${hasSale}
+                                    <span class="mx-2">•</span>
+                                    <span class="capitalize">${product.category}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteProduct(${product.id})" class="text-red-400 hover:text-red-300 p-2 hover:bg-red-400/10 rounded-lg transition" title="Delete Product">
+                            <i class="fas fa-trash-alt text-lg"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            
+            const newProduct = {
+                id: Date.now(),
+                name: document.getElementById('prod-name').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                salePrice: document.getElementById('prod-sale').value ? parseFloat(document.getElementById('prod-sale').value) : null,
+                category: document.getElementById('prod-category').value,
+                image: document.getElementById('prod-image').value || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=800&fit=crop',
+                description: document.getElementById('prod-desc').value || 'No description available'
+            };
+            
+            products.push(newProduct);
+            saveProducts();
+            
+            // Reset form
+            e.target.reset();
+            
+            renderAdminProducts();
+            renderProducts(document.getElementById('category-filter').value);
+            showToast('Product added successfully');
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            renderAdminProducts();
+            renderProducts(document.getElementById('category-filter').value);
+            showToast('Product deleted');
+        }
+
+        function saveProducts() {
+            localStorage.setItem('suredrop_products', JSON.stringify(products));
+        }
+
+        // Utilities
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = type === 'error' ? 'fa-exclamation-circle text-red-400' : 'fa-check-circle text-green-400';
+            
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Close modals on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeAdmin();
+                closeAdminLogin();
+                closeWhatsAppModal();
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
